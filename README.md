@@ -21,4 +21,4 @@ make                   # lists all commands
 | S3 API (SeaweedFS) | http://localhost:8333 |
 | Filer UI (SeaweedFS) | http://localhost:8888 |
 
-Versions and compatibility rules: [docs/versions.md](docs/versions.md). Design decisions: [docs/adr](docs/adr).
+Versions and compatibility rules: [docs/versions.md](docs/versions.md). Design decisions: [docs/adr](docs/adr)..
