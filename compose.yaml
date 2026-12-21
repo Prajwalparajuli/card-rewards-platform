@@ -9,9 +9,9 @@ services:
   postgres:
     image: postgres:18.7
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
 
     # Logical replication is needed by Debezium in M2. Set it now so the
     # source system is CDC-ready from day one.
@@ -27,7 +27,7 @@ services:
       timeout: 3s
       retries: 10
       start_period: 10s
-  
+
   seaweedfs:
     image: chrislusf/seaweedfs:4.52
     # One process runs master + volume + filer + S3 gateway: fine for one laptop.
@@ -50,6 +50,24 @@ services:
       retries: 15
       start_period: 15s
 
+  flyway:
+    image: flyway/flyway:13.15.0
+    # One-shot tool: runs and exits, so no healthcheck. Use: make migrate
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
+      FLYWAY_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      FLYWAY_SCHEMAS: flyway
+      FLYWAY_DEFAULT_SCHEMA: flyway
+      FLYWAY_LOCATIONS: filesystem:/flyway/migrations
+      FLYWAY_VALIDATE_MIGRATION_NAMING: "true"
+    volumes:
+      - ./db/migrations:/flyway/migrations:ro
+
 configs:
   # S3 credentials, built from .env at start-up, so no secret file is committed.
   seaweedfs_s3:
@@ -61,4 +79,3 @@ configs:
 volumes:
   pg_data:
   seaweed_data:
-      
