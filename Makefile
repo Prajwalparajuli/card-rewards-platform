@@ -16,10 +16,10 @@ AWS := AWS_ACCESS_KEY_ID=$(S3_ACCESS_KEY) AWS_SECRET_ACCESS_KEY=$(S3_SECRET_KEY)
 	AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \
 	uvx --from awscli aws --endpoint-url $(S3_ENDPOINT)
 
-.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean
+.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean migrate migrate-info
 
 help: ## Show this help
-	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
 check: ## Check that Docker is running and .env exists
 	@docker info > /dev/null 2>&1 || { echo "Docker engine not reachable: start Docker Desktop."; exit 1; }
@@ -59,3 +59,9 @@ smoke-s3: ## S3: create bucket, write, read back, delete
 clean: ## Stop services AND delete all local data (asks first)
 	@read -p "Delete all local data volumes? [y/N] " ans && [ "$$ans" = y ]
 	docker compose down -v
+
+migrate: check ## Apply pending database migrations
+	docker compose run --rm flyway migrate
+
+migrate-info: check ## Show which migrations are applied
+	docker compose run --rm flyway info
