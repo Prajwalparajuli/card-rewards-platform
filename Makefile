@@ -16,7 +16,7 @@ AWS := AWS_ACCESS_KEY_ID=$(S3_ACCESS_KEY) AWS_SECRET_ACCESS_KEY=$(S3_SECRET_KEY)
 	AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \
 	uvx --from awscli aws --endpoint-url $(S3_ENDPOINT)
 
-.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean migrate migrate-info
+.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean migrate migrate-info seed-reference test format seed
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -65,3 +65,18 @@ migrate: check ## Apply pending database migrations
 
 migrate-info: check ## Show which migrations are applied
 	docker compose run --rm flyway info
+
+seed-reference: check ## Load reference data (safe to rerun)
+	docker compose exec -T postgres psql -v ON_ERROR_STOP=1 --single-transaction \
+		-U $(POSTGRES_USER) -d $(POSTGRES_DB) -f - < db/seed/reference_data.sql
+
+test: ## RUn Python tests
+	uv run pytest -q
+
+format: ## Format and check Python code
+	uv run ruff format src tests
+	uv run ruff check src tests
+
+seed: seed-reference ## Load all master data (safe to rerun)
+	uv run python -m crp.seed
+

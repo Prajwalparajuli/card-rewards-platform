@@ -12,6 +12,7 @@ Requires WSL2 (Ubuntu 24.04) or Linux, Docker Desktop (or Docker Engine) with Co
 cp .env.example .env   # then set the secrets
 make up                # starts PostgreSQL and SeaweedFS, waits until healthy
 make migrate           # applies any pending database migrations
+make seed              # loads customers, cards, merchants and reward rules
 make smoke             # checks Postgres and S3 end to end
 make                   # lists all commands
 ```
