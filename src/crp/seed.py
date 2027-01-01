@@ -8,12 +8,9 @@ from dataclasses import asdict
 import psycopg
 
 from crp.cards import generate_cards
+from crp.config import CUSTOMER_COUNT, MERCHANT_COUNT, SEED
 from crp.customers import generate_customers
 from crp.merchants import generate_merchants
-
-SEED = 42
-CUSTOMER_COUNT = 20_000
-MERCHANT_COUNT = 2_000
 
 INSERT_CUSTOMER = """
     INSERT INTO rewards.customer

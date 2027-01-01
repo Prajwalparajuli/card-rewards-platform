@@ -16,7 +16,7 @@ AWS := AWS_ACCESS_KEY_ID=$(S3_ACCESS_KEY) AWS_SECRET_ACCESS_KEY=$(S3_SECRET_KEY)
 	AWS_RESPONSE_CHECKSUM_VALIDATION=when_required \
 	uvx --from awscli aws --endpoint-url $(S3_ENDPOINT)
 
-.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean migrate migrate-info seed-reference test format seed
+.PHONY: help check up down ps logs psql smoke smoke-pg smoke-s3 clean migrate migrate-info seed-reference test format seed generate
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -74,9 +74,12 @@ test: ## RUn Python tests
 	uv run pytest -q
 
 format: ## Format and check Python code
+	uv run ruff check --fix src tests
 	uv run ruff format src tests
-	uv run ruff check src tests
 
 seed: seed-reference ## Load all master data (safe to rerun)
 	uv run python -m crp.seed
+
+generate: ## Write a day of purchases, e.g. make generate date=2026-12-01
+	uv run python -m crp.generate --date $(date) $(if $(count),--count $(count))
 
