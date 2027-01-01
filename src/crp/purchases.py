@@ -2,7 +2,8 @@
 Generate one day of purchase events. Pure Python: no database, no clock.
 """
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from random import Random
 from uuid import UUID
@@ -67,3 +68,9 @@ def _make_purchase(
         currency="USD",
         occurred_at=day_start + timedelta(seconds=rng.randrange(SECONDS_PER_DAY)),
     )
+
+
+def to_json_line(purchase: Purchase) -> str:
+    event = asdict(purchase)
+    event["occurred_at"] = purchase.occurred_at.isoformat()
+    return json.dumps(event)
